@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garden Room - Premier Workshop</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="scene-container" id="scene-container">
+        <div class="scene-ui">
+            <h2>Garden Room</h2>
+            <p>A peaceful space with nature elements</p>
+            <p>Watch the floating seeds • Add your own plants!</p>
+        </div>
+        <a href="hallway.html" class="back-link">← Back to Hallway</a>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Scene utilities -->
+    <script src="../js/scene-utils.js"></script>
+
+    <script>
+        // Initialize scene with nature colors
+        const sceneUtils = new SceneUtils();
+        const container = document.getElementById('scene-container');
+        sceneUtils.initScene(container);
+
+        // Change background to sky color
+        sceneUtils.scene.background = new THREE.Color(0x87CEEB);
+
+        // Position camera
+        sceneUtils.camera.position.set(8, 6, 8);
+        sceneUtils.controls.target.set(0, 2, 0);
+
+        // Room dimensions
+        const roomWidth = 15;
+        const roomLength = 15;
+        const roomHeight = 10;
+
+        // Create room with glass walls (greenhouse effect)
+        function createGreenhouse() {
+            const room = new THREE.Group();
+
+            // Grass floor
+            const floor = sceneUtils.createFloor(roomWidth, roomLength, 0x228B22);
+            room.add(floor);
+
+            // Glass walls
+            const wallMaterial = new THREE.MeshLambertMaterial({
+                color: 0xaaffff,
+                transparent: true,
+                opacity: 0.3
+            });
+
+            const wallGeometry = new THREE.PlaneGeometry(roomWidth, roomHeight);
+
+            // Front wall
+            const frontWall = new THREE.Mesh(wallGeometry, wallMaterial);
+            frontWall.position.set(0, roomHeight/2, -roomLength/2);
+            room.add(frontWall);
+
+            // Back wall
+            const backWall = new THREE.Mesh(wallGeometry, wallMaterial);
+            backWall.position.set(0, roomHeight/2, roomLength/2);
+            backWall.rotation.y = Math.PI;
+            room.add(backWall);
+
+            // Left wall
+            const leftWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(roomLength, roomHeight),
+                wallMaterial
+            );
+            leftWall.position.set(-roomWidth/2, roomHeight/2, 0);
+            leftWall.rotation.y = Math.PI/2;
+            room.add(leftWall);
+
+            // Right wall
+            const rightWall = new THREE.Mesh(
+                new THREE.PlaneGeometry(roomLength, roomHeight),
+                wallMaterial
+            );
+            rightWall.position.set(roomWidth/2, roomHeight/2, 0);
+            rightWall.rotation.y = -Math.PI/2;
+            room.add(rightWall);
+
+            // Glass ceiling
+            const ceiling = new THREE.Mesh(
+                new THREE.PlaneGeometry(roomWidth, roomLength),
+                wallMaterial
+            );
+            ceiling.position.y = roomHeight;
+            ceiling.rotation.x = Math.PI/2;
+            room.add(ceiling);
+
+            return room;
+        }
+
+        // Create various plants
+        function createTree(x, z, height = 3, trunkColor = 0x8B4513, leafColor = 0x228B22) {
+            const tree = new THREE.Group();
+
+            // Trunk
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.2, 0.3, height, 8),
+                new THREE.MeshLambertMaterial({ color: trunkColor })
+            );
+            trunk.position.set(x, height/2, z);
+            trunk.castShadow = true;
+            tree.add(trunk);
+
+            // Leaves (crown)
+            const leaves = new THREE.Mesh(
+                new THREE.SphereGeometry(height * 0.4, 16, 16),
+                new THREE.MeshLambertMaterial({ color: leafColor })
+            );
+            leaves.position.set(x, height + height * 0.2, z);
+            leaves.castShadow = true;
+            tree.add(leaves);
+
+            return tree;
+        }
+
+        function createFlower(x, z, stemHeight = 1, flowerColor = 0xff69b4) {
+            const flower = new THREE.Group();
+
+            // Stem
+            const stem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.05, 0.05, stemHeight, 6),
+                new THREE.MeshLambertMaterial({ color: 0x228B22 })
+            );
+            stem.position.set(x, stemHeight/2, z);
+            flower.add(stem);
+
+            // Flower head
+            const flowerHead = new THREE.Mesh(
+                new THREE.SphereGeometry(0.2, 8, 8),
+                new THREE.MeshLambertMaterial({ color: flowerColor })
+            );
+            flowerHead.position.set(x, stemHeight + 0.1, z);
+            flower.add(flowerHead);
+
+            // Petals
+            const petalColors = [0xff69b4, 0xff1493, 0xffd700, 0xff6347, 0x9370db];
+            for (let i = 0; i < 5; i++) {
+                const petal = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.1, 6, 6),
+                    new THREE.MeshLambertMaterial({
+                        color: petalColors[Math.floor(Math.random() * petalColors.length)]
+                    })
+                );
+                const angle = (i / 5) * Math.PI * 2;
+                petal.position.set(
+                    x + Math.cos(angle) * 0.25,
+                    stemHeight + 0.1,
+                    z + Math.sin(angle) * 0.25
+                );
+                flower.add(petal);
+            }
+
+            return flower;
+        }
+
+        function createBush(x, z, size = 1) {
+            const bush = new THREE.Group();
+
+            // Main bush body
+            const bushBody = new THREE.Mesh(
+                new THREE.SphereGeometry(size, 12, 12),
+                new THREE.MeshLambertMaterial({ color: 0x006400 })
+            );
+            bushBody.position.set(x, size * 0.7, z);
+            bushBody.castShadow = true;
+            bush.add(bushBody);
+
+            // Add some berries
+            for (let i = 0; i < 8; i++) {
+                const berry = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.1, 8, 8),
+                    new THREE.MeshLambertMaterial({ color: 0xff0000 })
+                );
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * size * 0.8;
+                berry.position.set(
+                    x + Math.cos(angle) * radius,
+                    size * 0.7 + Math.random() * 0.5,
+                    z + Math.sin(angle) * radius
+                );
+                bush.add(berry);
+            }
+
+            return bush;
+        }
+
+        // Create garden fountain
+        function createFountain() {
+            const fountain = new THREE.Group();
+
+            // Base
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(2, 2, 0.3, 16),
+                new THREE.MeshLambertMaterial({ color: 0x708090 })
+            );
+            base.position.y = 0.15;
+            fountain.add(base);
+
+            // Water
+            const water = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.8, 1.8, 0.1, 16),
+                new THREE.MeshLambertMaterial({
+                    color: 0x4169e1,
+                    transparent: true,
+                    opacity: 0.7
+                })
+            );
+            water.position.y = 0.35;
+            fountain.add(water);
+
+            // Central pillar
+            const pillar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.3, 0.3, 1.5, 12),
+                new THREE.MeshLambertMaterial({ color: 0x708090 })
+            );
+            pillar.position.y = 1;
+            fountain.add(pillar);
+
+            // Water drops (particles)
+            const droplets = sceneUtils.createParticles(20, 0x4169e1, 3);
+            droplets.position.y = 2;
+            fountain.add(droplets);
+
+            return fountain;
+        }
+
+        // Build the scene
+        const greenhouse = createGreenhouse();
+        sceneUtils.scene.add(greenhouse);
+
+        const fountain = createFountain();
+        fountain.position.set(0, 0, 0);
+        sceneUtils.scene.add(fountain);
+
+        // Add trees
+        const trees = [];
+        const treePositions = [
+            [-5, -5], [5, -5], [-5, 5], [5, 5],
+            [-3, 0], [3, 0]
+        ];
+
+        treePositions.forEach(pos => {
+            const tree = createTree(pos[0], pos[1], 2 + Math.random() * 2);
+            trees.push(tree);
+            sceneUtils.scene.add(tree);
+        });
+
+        // Add flowers
+        const flowers = [];
+        for (let i = 0; i < 20; i++) {
+            const x = (Math.random() - 0.5) * 12;
+            const z = (Math.random() - 0.5) * 12;
+            // Don't place flowers too close to fountain
+            if (Math.sqrt(x*x + z*z) > 3) {
+                const flower = createFlower(x, z, 0.5 + Math.random() * 0.8);
+                flowers.push(flower);
+                sceneUtils.scene.add(flower);
+            }
+        }
+
+        // Add bushes
+        const bushes = [];
+        const bushPositions = [
+            [-6, -3], [6, -3], [-6, 3], [6, 3],
+            [0, -6], [0, 6]
+        ];
+
+        bushPositions.forEach(pos => {
+            const bush = createBush(pos[0], pos[1], 0.8 + Math.random() * 0.4);
+            bushes.push(bush);
+            sceneUtils.scene.add(bush);
+        });
+
+        // Floating nature particles (seeds, pollen)
+        const natureParticles = sceneUtils.createParticles(60, 0xffff00, 12);
+        natureParticles.position.y = 4;
+        sceneUtils.scene.add(natureParticles);
+
+        // Butterflies (animated colored particles)
+        function createButterflies() {
+            const butterflies = [];
+            for (let i = 0; i < 5; i++) {
+                const butterfly = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.05, 6, 6),
+                    new THREE.MeshBasicMaterial({
+                        color: [0xff69b4, 0xffd700, 0x9370db, 0xff6347][Math.floor(Math.random() * 4)]
+                    })
+                );
+                butterfly.position.set(
+                    (Math.random() - 0.5) * 10,
+                    2 + Math.random() * 3,
+                    (Math.random() - 0.5) * 10
+                );
+                butterfly.userData = {
+                    speed: 0.02 + Math.random() * 0.03,
+                    direction: Math.random() * Math.PI * 2
+                };
+                butterflies.push(butterfly);
+                sceneUtils.scene.add(butterfly);
+            }
+            return butterflies;
+        }
+
+        const butterflies = createButterflies();
+
+        // Animation
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = Date.now() * 0.001;
+
+            // Animate nature particles
+            if (natureParticles) {
+                natureParticles.rotation.y += 0.002;
+                const positions = natureParticles.geometry.attributes.position.array;
+                for (let i = 0; i < positions.length; i += 3) {
+                    positions[i + 1] += Math.sin(time + i) * 0.003;
+                }
+                natureParticles.geometry.attributes.position.needsUpdate = true;
+            }
+
+            // Animate fountain droplets
+            fountain.children.forEach(child => {
+                if (child.type === 'Points') {
+                    child.rotation.y += 0.01;
+                    const positions = child.geometry.attributes.position.array;
+                    for (let i = 1; i < positions.length; i += 3) {
+                        positions[i] += Math.sin(time * 3 + i) * 0.02;
+                    }
+                    child.geometry.attributes.position.needsUpdate = true;
+                }
+            });
+
+            // Animate butterflies
+            butterflies.forEach(butterfly => {
+                butterfly.userData.direction += (Math.random() - 0.5) * 0.1;
+                butterfly.position.x += Math.cos(butterfly.userData.direction) * butterfly.userData.speed;
+                butterfly.position.z += Math.sin(butterfly.userData.direction) * butterfly.userData.speed;
+                butterfly.position.y += Math.sin(time * 2) * 0.005;
+
+                // Keep butterflies in bounds
+                if (Math.abs(butterfly.position.x) > 6) {
+                    butterfly.userData.direction = Math.PI - butterfly.userData.direction;
+                }
+                if (Math.abs(butterfly.position.z) > 6) {
+                    butterfly.userData.direction = -butterfly.userData.direction;
+                }
+            });
+
+            // Gentle swaying for flowers
+            flowers.forEach((flower, index) => {
+                flower.rotation.z = Math.sin(time + index) * 0.1;
+            });
+
+            sceneUtils.controls.update();
+            sceneUtils.renderer.render(sceneUtils.scene, sceneUtils.camera);
+        }
+
+        animate();
+
+        // Interactive planting system
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function onMouseClick(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, sceneUtils.camera);
+
+            // Check intersection with the ground
+            const groundIntersects = raycaster.intersectObjects([greenhouse.children[0]]); // floor
+
+            if (groundIntersects.length > 0) {
+                const point = groundIntersects[0].point;
+
+                // Don't plant too close to fountain
+                if (Math.sqrt(point.x * point.x + point.z * point.z) > 2.5) {
+                    // Randomly plant a flower or small bush
+                    if (Math.random() > 0.5) {
+                        const newFlower = createFlower(
+                            point.x, point.z,
+                            0.5 + Math.random() * 0.5,
+                            Math.random() * 0xffffff
+                        );
+                        sceneUtils.scene.add(newFlower);
+                        flowers.push(newFlower);
+                    } else {
+                        const newBush = createBush(point.x, point.z, 0.3 + Math.random() * 0.3);
+                        sceneUtils.scene.add(newBush);
+                        bushes.push(newBush);
+                    }
+
+                    console.log('Planted something at', point.x.toFixed(1), point.z.toFixed(1));
+                }
+            }
+        }
+
+        window.addEventListener('click', onMouseClick, false);
+
+        // Add welcome label
+        const welcomeLabel = sceneUtils.createTextLabel(
+            'Welcome to the Garden Room',
+            new THREE.Vector3(0, 8, 0),
+            0x228B22
+        );
+        sceneUtils.scene.add(welcomeLabel);
+
+        const plantHint = sceneUtils.createTextLabel(
+            'Click on the ground to plant!',
+            new THREE.Vector3(0, 1, -6),
+            0x006400
+        );
+        plantHint.scale.set(0.8, 0.8, 0.8);
+        sceneUtils.scene.add(plantHint);
+
+        console.log('Garden Room loaded! Click on the ground to plant flowers and bushes.');
+    </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Hallway - Premier Workshop</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="scene-container" id="scene-container">
+        <div class="scene-ui">
+            <h2>Main Hallway</h2>
+            <p>Use mouse to look around • Scroll to zoom</p>
+            <p>WASD keys to move (if enabled)</p>
+        </div>
+        <a href="../index.html" class="back-link">← Back to Home</a>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Scene utilities -->
+    <script src="../js/scene-utils.js"></script>
+
+    <script>
+        // Initialize scene
+        const sceneUtils = new SceneUtils();
+        const container = document.getElementById('scene-container');
+        sceneUtils.initScene(container);
+
+        // Position camera
+        sceneUtils.camera.position.set(0, 5, 15);
+        sceneUtils.controls.target.set(0, 2, 0);
+
+        // Create the hallway
+        function createHallway() {
+            const hallwayGroup = new THREE.Group();
+
+            // Main hallway dimensions
+            const hallwayWidth = 6;
+            const hallwayLength = 20;
+            const hallwayHeight = 8;
+            const wallThickness = 0.3;
+
+            // Floor
+            const floor = sceneUtils.createFloor(hallwayWidth, hallwayLength, 0x654321);
+            hallwayGroup.add(floor);
+
+            // Add some floor pattern
+            const floorPattern = new THREE.Mesh(
+                new THREE.PlaneGeometry(hallwayWidth - 1, hallwayLength - 1),
+                new THREE.MeshLambertMaterial({
+                    color: 0x8B4513,
+                    transparent: true,
+                    opacity: 0.5
+                })
+            );
+            floorPattern.rotation.x = -Math.PI / 2;
+            floorPattern.position.y = 0.01;
+            hallwayGroup.add(floorPattern);
+
+            // Ceiling
+            const ceiling = new THREE.Mesh(
+                new THREE.PlaneGeometry(hallwayWidth, hallwayLength),
+                new THREE.MeshLambertMaterial({ color: 0xffffff })
+            );
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.y = hallwayHeight;
+            ceiling.receiveShadow = true;
+            hallwayGroup.add(ceiling);
+
+            // Left wall
+            const leftWall = sceneUtils.createWall(
+                wallThickness, hallwayHeight, hallwayLength,
+                new THREE.Vector3(-hallwayWidth/2, hallwayHeight/2, 0),
+                0xf5f5dc
+            );
+            hallwayGroup.add(leftWall);
+
+            // Right wall
+            const rightWall = sceneUtils.createWall(
+                wallThickness, hallwayHeight, hallwayLength,
+                new THREE.Vector3(hallwayWidth/2, hallwayHeight/2, 0),
+                0xf5f5dc
+            );
+            hallwayGroup.add(rightWall);
+
+            // End walls with doorways
+            // Back wall (entrance)
+            const backWall = sceneUtils.createWall(
+                hallwayWidth, hallwayHeight, wallThickness,
+                new THREE.Vector3(0, hallwayHeight/2, hallwayLength/2),
+                0xf5f5dc
+            );
+            hallwayGroup.add(backWall);
+
+            // Front wall (exit)
+            const frontWall = sceneUtils.createWall(
+                hallwayWidth, hallwayHeight, wallThickness,
+                new THREE.Vector3(0, hallwayHeight/2, -hallwayLength/2),
+                0xf5f5dc
+            );
+            hallwayGroup.add(frontWall);
+
+            return hallwayGroup;
+        }
+
+        // Add doors to rooms
+        function createDoors() {
+            const doors = [];
+
+            // Door to Study Room (left side)
+            const studyDoor = sceneUtils.createDoor(
+                2, 6, 0.1,
+                new THREE.Vector3(-2.9, 3, -5),
+                0x8B4513
+            );
+            doors.push(studyDoor);
+
+            // Door to Garden Room (right side)
+            const gardenDoor = sceneUtils.createDoor(
+                2, 6, 0.1,
+                new THREE.Vector3(2.9, 3, 5),
+                0x228B22
+            );
+            doors.push(gardenDoor);
+
+            return doors;
+        }
+
+        // Add decorative elements
+        function createDecorations() {
+            const decorations = [];
+
+            // Hallway lighting fixtures
+            for (let i = 0; i < 3; i++) {
+                const light = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.3, 16, 16),
+                    new THREE.MeshBasicMaterial({
+                        color: 0xffffaa,
+                        emissive: 0xffffaa,
+                        emissiveIntensity: 0.3
+                    })
+                );
+                light.position.set(0, 7, -6 + i * 6);
+                decorations.push(light);
+
+                // Add point light for each fixture
+                const pointLight = new THREE.PointLight(0xffffaa, 0.5, 10);
+                pointLight.position.copy(light.position);
+                decorations.push(pointLight);
+            }
+
+            // Wall decorations - paintings
+            const paintings = [];
+            for (let i = 0; i < 4; i++) {
+                const painting = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.5, 1),
+                    new THREE.MeshLambertMaterial({ color: 0x800080 })
+                );
+                painting.position.set(
+                    i % 2 === 0 ? -2.8 : 2.8,
+                    4,
+                    -7 + i * 4
+                );
+                painting.rotation.y = i % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
+                paintings.push(painting);
+            }
+            decorations.push(...paintings);
+
+            return decorations;
+        }
+
+        // Add text labels for doors
+        function createLabels() {
+            const labels = [];
+
+            const studyLabel = sceneUtils.createTextLabel(
+                'Study Room',
+                new THREE.Vector3(-2, 6.5, -5),
+                0x000000
+            );
+            labels.push(studyLabel);
+
+            const gardenLabel = sceneUtils.createTextLabel(
+                'Garden Room',
+                new THREE.Vector3(2, 6.5, 5),
+                0x000000
+            );
+            labels.push(gardenLabel);
+
+            return labels;
+        }
+
+        // Build the scene
+        const hallway = createHallway();
+        sceneUtils.scene.add(hallway);
+
+        const doors = createDoors();
+        doors.forEach(door => sceneUtils.scene.add(door));
+
+        const decorations = createDecorations();
+        decorations.forEach(decoration => sceneUtils.scene.add(decoration));
+
+        const labels = createLabels();
+        labels.forEach(label => sceneUtils.scene.add(label));
+
+        // Add some floating particles for atmosphere
+        const particles = sceneUtils.createParticles(50, 0xffffff, 15);
+        particles.position.y = 6;
+        sceneUtils.scene.add(particles);
+
+        // Animate particles
+        function animateParticles() {
+            if (particles) {
+                particles.rotation.y += 0.001;
+                const positions = particles.geometry.attributes.position.array;
+                for (let i = 1; i < positions.length; i += 3) {
+                    positions[i] += Math.sin(Date.now() * 0.001 + i) * 0.01;
+                }
+                particles.geometry.attributes.position.needsUpdate = true;
+            }
+        }
+
+        // Enhanced animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            animateParticles();
+            sceneUtils.controls.update();
+            sceneUtils.renderer.render(sceneUtils.scene, sceneUtils.camera);
+        }
+
+        // Start animation
+        animate();
+
+        // Add click interaction for doors
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function onMouseClick(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, sceneUtils.camera);
+            const intersects = raycaster.intersectObjects(doors);
+
+            if (intersects.length > 0) {
+                const clickedDoor = intersects[0].object;
+
+                // Navigate based on door position
+                if (clickedDoor.position.x < 0) {
+                    // Study room door
+                    window.location.href = 'room1.html';
+                } else {
+                    // Garden room door
+                    window.location.href = 'room2.html';
+                }
+            }
+        }
+
+        window.addEventListener('click', onMouseClick, false);
+
+        console.log('Main Hallway loaded! Try clicking on the doors to enter rooms.');
+    </script>
+</body>
+</html>
