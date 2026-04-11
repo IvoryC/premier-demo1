@@ -3,88 +3,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premier Hallway Workshop</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Premier Projects Demo</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #1a1820 0%, #2a2830 50%, #1a1820 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: rgba(0,0,0,0.4);
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin: 0;
+            background: linear-gradient(135deg, #33ff66 0%, #0099ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(51, 255, 102, 0.3);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            margin: 1rem 0;
+            opacity: 0.9;
+            color: #ccddaa;
+        }
+
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            padding: 3rem;
+            flex: 1;
+        }
+
+        .demo-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(51, 255, 102, 0.5);
+            box-shadow: 0 10px 30px rgba(51, 255, 102, 0.2);
+        }
+
+        .demo-card.game {
+            border-color: rgba(51, 255, 102, 0.3);
+        }
+
+        .demo-card.garden {
+            border-color: rgba(0, 153, 255, 0.3);
+        }
+
+        .demo-card h2 {
+            margin-top: 0;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .game h2 {
+            color: #33ff66;
+            text-shadow: 0 0 15px rgba(51, 255, 102, 0.5);
+        }
+
+        .garden h2 {
+            color: #0099ff;
+            text-shadow: 0 0 15px rgba(0, 153, 255, 0.5);
+        }
+
+        .demo-preview {
+            width: 100%;
+            height: 300px;
+            border: none;
+            border-radius: 12px;
+            margin: 1rem 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .description {
+            color: #ccddaa;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 2rem;
+        }
+
+        .features li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .features li:last-child {
+            border-bottom: none;
+        }
+
+        .features li::before {
+            content: "✨";
+            margin-right: 0.5rem;
+        }
+
+        .game .features li::before {
+            content: "🎮";
+        }
+
+        .garden .features li::before {
+            content: "🌿";
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #33ff66 0%, #00ff88 100%);
+            color: #1a1820;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(51, 255, 102, 0.3);
+            margin-right: 1rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #55ff88 0%, #22ffaa 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(51, 255, 102, 0.4);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(135deg, #0099ff 0%, #0077cc 100%);
+            box-shadow: 0 4px 15px rgba(0, 153, 255, 0.3);
+        }
+
+        .btn.secondary:hover {
+            background: linear-gradient(135deg, #22aaff 0%, #0088dd 100%);
+            box-shadow: 0 6px 20px rgba(0, 153, 255, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0,0,0,0.6);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        footer a {
+            color: #33ff66;
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 2rem 1rem;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .btn {
+                display: block;
+                text-align: center;
+                margin: 0.5rem 0;
+            }
+        }
+    </style>
 </head>
 <body>
-    <header class="hero">
-        <div class="hero-content">
-            <h1>Premier Hallway Workshop</h1>
-            <p>A simple 3D environment for learning Claude Code workflows</p>
-            <p class="subtitle">Fork this repository, add your own rooms, and submit pull requests!</p>
+    <div class="header">
+        <h1>🚀 Premier Projects</h1>
+        <p>Interactive experiences built with Claude Code</p>
+        <p><strong>Game Development • 3D Environments • Creative Coding</strong></p>
+    </div>
+
+    <div class="demo-container">
+        <!-- PremierBot Game -->
+        <div class="demo-card game">
+            <h2>🤖 PremierBot</h2>
+            <iframe src="premierbot.html" class="demo-preview" title="PremierBot Game"></iframe>
+
+            <div class="description">
+                A thrilling 2D dungeon crawler where you pilot a cleaning bot through contaminated facilities, eliminating dangerous microbes with your spray weapon. Features dark scientific aesthetics and intense top-down action!
+            </div>
+
+            <ul class="features">
+                <li><strong>Top-down combat:</strong> Mouse controls for movement and aiming</li>
+                <li><strong>Microbial enemies:</strong> E. Coli, Staph, and dangerous Spores</li>
+                <li><strong>Resource management:</strong> Limited health and cleaning solution</li>
+                <li><strong>Progressive difficulty:</strong> Multiple contaminated rooms</li>
+                <li><strong>Atmospheric design:</strong> Dark sci-fi aesthetic with particle effects</li>
+            </ul>
+
+            <a href="premierbot.html" target="_blank" class="btn">🎮 Play PremierBot</a>
         </div>
-    </header>
 
-    <main class="container">
-        <section class="scenes-grid">
-            <div class="scene-card">
-                <h3>Main Hallway</h3>
-                <p>Explore the central corridor connecting all rooms. Add doors, decorations, or lighting effects.</p>
-                <a href="scenes/hallway.html" class="scene-link">Enter Hallway →</a>
-                <div class="difficulty-badge beginner">Beginner Friendly</div>
+        <!-- Garden Room -->
+        <div class="demo-card garden">
+            <h2>🌿 Interactive Garden</h2>
+            <iframe src="scenes/room2.html" class="demo-preview" title="Garden Room"></iframe>
+
+            <div class="description">
+                A peaceful 3D greenhouse environment where you can explore nature elements, watch animated butterflies, and plant your own flowers and bushes. Perfect for relaxation and creative experimentation!
             </div>
 
-            <div class="scene-card">
-                <h3>Study Room</h3>
-                <p>A quiet space with bookshelves and a desk. Perfect for adding interactive elements or particle effects.</p>
-                <a href="scenes/room1.html" class="scene-link">Visit Study Room →</a>
-                <div class="difficulty-badge intermediate">Intermediate</div>
-            </div>
+            <ul class="features">
+                <li><strong>3D exploration:</strong> Full camera controls with Three.js</li>
+                <li><strong>Interactive planting:</strong> Click anywhere to grow new plants</li>
+                <li><strong>Animated wildlife:</strong> Flying butterflies and floating particles</li>
+                <li><strong>Water features:</strong> Fountain with dynamic particle effects</li>
+                <li><strong>Realistic lighting:</strong> Glass walls and natural atmosphere</li>
+            </ul>
 
-            <div class="scene-card">
-                <h3>Garden Room</h3>
-                <p>An open space ready for your creativity. Add plants, water features, or whatever you imagine!</p>
-                <a href="scenes/room2.html" class="scene-link">Visit Garden Room →</a>
-                <div class="difficulty-badge advanced">Advanced</div>
-            </div>
-
-            <div class="scene-card new-room">
-                <h3>Your Room Here</h3>
-                <p>Create a new room by copying an existing scene file and adding your own content.</p>
-                <div class="scene-link-disabled">Coming Soon...</div>
-                <div class="difficulty-badge custom">Create Your Own</div>
-            </div>
-        </section>
-
-        <section class="workshop-info">
-            <div class="info-grid">
-                <div class="info-card">
-                    <h4>🔧 How to Contribute</h4>
-                    <ol>
-                        <li>Fork this repository</li>
-                        <li>Make your changes locally</li>
-                        <li>Test in your browser</li>
-                        <li>Commit and push</li>
-                        <li>Submit a pull request</li>
-                    </ol>
-                </div>
-
-                <div class="info-card">
-                    <h4>💡 Ideas to Try</h4>
-                    <ul>
-                        <li>Change room colors and lighting</li>
-                        <li>Add interactive objects</li>
-                        <li>Create room transitions</li>
-                        <li>Implement particle systems</li>
-                        <li>Add sound effects</li>
-                    </ul>
-                </div>
-
-                <div class="info-card">
-                    <h4>📚 Learning Resources</h4>
-                    <ul>
-                        <li><a href="https://threejs.org/docs/" target="_blank">Three.js Documentation</a></li>
-                        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API" target="_blank">WebGL Basics</a></li>
-                        <li><a href="https://github.com/anthropics/claude-code" target="_blank">Claude Code Guide</a></li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-    </main>
+            <a href="scenes/room2.html" target="_blank" class="btn secondary">🌱 Visit Garden</a>
+        </div>
+    </div>
 
     <footer>
-        <p>Built for Claude Code workshops • <a href="https://github.com/anthropics/claude-code" target="_blank">Learn more about Claude Code</a></p>
+        <p>Built with Claude Code • <a href="https://github.com/anthropics/claude-code" target="_blank">Learn more about AI-assisted development</a></p>
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add smooth hover animations
+            const cards = document.querySelectorAll('.demo-card');
+
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Add ripple effect to buttons
+            const buttons = document.querySelectorAll('.btn');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                    ripple.classList.add('ripple');
+
+                    this.appendChild(ripple);
+
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+
+            console.log('Premier Projects demo loaded! 🚀');
+        });
+    </script>
 </body>
 </html>

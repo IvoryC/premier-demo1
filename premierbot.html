@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PremierBot - Microbial Dungeon Crawler</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1820;
+            color: #ccddaa;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #2a2830 0%, #1a1820 100%);
+        }
+
+        canvas {
+            border: 2px solid #334455;
+            background: #0f0f0f;
+            cursor: crosshair;
+            display: none; /* Hidden initially */
+        }
+
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #33ff66;
+            backdrop-filter: blur(10px);
+            display: none; /* Hidden initially */
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1820 0%, #2a2830 50%, #1a1820 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .title-glow {
+            color: #33ff66;
+            font-size: 4rem;
+            text-shadow: 0 0 20px #33ff66, 0 0 40px #33ff66, 0 0 60px #33ff66;
+            margin-bottom: 1rem;
+            animation: titlePulse 2s infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { text-shadow: 0 0 20px #33ff66, 0 0 40px #33ff66, 0 0 60px #33ff66; }
+            50% { text-shadow: 0 0 30px #33ff66, 0 0 60px #33ff66, 0 0 80px #33ff66; }
+        }
+
+        .subtitle {
+            color: #ccddaa;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            line-height: 1.4;
+        }
+
+        .game-stats {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #334455;
+            margin: 20px 0;
+            max-width: 400px;
+        }
+
+        .game-stats h3 {
+            color: #0099ff;
+            margin-top: 0;
+            text-shadow: 0 0 10px #0099ff;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #33ff66 0%, #00ff88 100%);
+            color: #1a1820;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(51, 255, 102, 0.3);
+        }
+
+        .start-button:hover {
+            background: linear-gradient(135deg, #55ff88 0%, #22ffaa 100%);
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 6px 20px rgba(51, 255, 102, 0.4);
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            border: 3px solid #ff3366;
+            text-align: center;
+            display: none;
+            backdrop-filter: blur(15px);
+        }
+
+        .health-bar {
+            width: 200px;
+            height: 20px;
+            background: #333;
+            border: 2px solid #ccddaa;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #33ff66 0%, #ffff33 50%, #ff3366 100%);
+            transition: width 0.3s ease;
+        }
+
+        .stat {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .room-indicator {
+            color: #0099ff;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #33ff66;
+            text-shadow: 0 0 10px #33ff66;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #ff3366;
+            text-shadow: 0 0 10px #ff3366;
+        }
+
+        button {
+            background: #33ff66;
+            color: #1a1820;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #55ff88;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="startScreen">
+            <h1 class="title-glow">PREMIERBOT</h1>
+            <p class="subtitle">
+                Microbial Containment Protocol Activated<br>
+                Deploy cleaning bot to eliminate contamination threats
+            </p>
+
+            <div class="game-stats">
+                <h3>Mission Briefing</h3>
+                <div style="text-align: left; color: #ccddaa; font-size: 14px; line-height: 1.6;">
+                    <strong style="color: #33ff66;">Objective:</strong> Clear all microbes from contaminated facilities<br>
+                    <strong style="color: #33ff66;">Bot Health:</strong> 100 HP<br>
+                    <strong style="color: #33ff66;">Cleaning Solution:</strong> 50 units<br>
+                    <strong style="color: #33ff66;">Target Rooms:</strong> Laboratory → Containment<br><br>
+                    <strong style="color: #ff6633;">Threat Level:</strong> HIGH<br>
+                    <strong style="color: #ff6633;">Microbial Types:</strong> E. Coli, Staph, Spores
+                </div>
+            </div>
+
+            <div style="margin: 20px 0; color: #aabbcc; font-size: 14px;">
+                <strong>Controls:</strong> Mouse to move & aim • Click to spray • Clear all microbes to unlock exits
+            </div>
+
+            <button class="start-button" onclick="startGame()">Deploy PremierBot</button>
+            <button class="start-button" style="background: linear-gradient(135deg, #0099ff 0%, #0077cc 100%); box-shadow: 0 4px 15px rgba(0, 153, 255, 0.3);" onclick="showInstructions()">
+                Mission Details
+            </button>
+        </div>
+
+        <div id="ui">
+            <h1>PremierBot</h1>
+            <div class="stat room-indicator">Room: <span id="currentRoom">Laboratory</span></div>
+            <div class="stat">Health: <span id="healthText">100</span>/100</div>
+            <div class="health-bar">
+                <div class="health-fill" id="healthBar"></div>
+            </div>
+            <div class="stat">Cleaning Solution: <span id="ammoText">50</span></div>
+            <div class="stat">Microbes Eliminated: <span id="killCount">0</span></div>
+            <div class="stat" style="font-size: 12px; margin-top: 10px; color: #aabbcc;">
+                Mouse: Move & Aim<br>
+                Click: Spray Solution<br>
+                Find the exit to next room!
+            </div>
+        </div>
+
+        <div id="gameOver">
+            <h2>CONTAMINATION BREACH!</h2>
+            <p>PremierBot has been overwhelmed by microbial contamination.</p>
+            <p>Microbes Eliminated: <span id="finalScore">0</span></p>
+            <button onclick="restartGame()">Deploy New Bot</button>
+            <button onclick="returnToMenu()" style="background: #0099ff;">Return to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        class PremierBotGame {
+            constructor() {
+                console.log('PremierBotGame constructor starting...');
+
+                this.canvas = document.getElementById('gameCanvas');
+                if (!this.canvas) {
+                    throw new Error('Game canvas not found!');
+                }
+
+                this.ctx = this.canvas.getContext('2d');
+                if (!this.ctx) {
+                    throw new Error('Canvas 2D context not available!');
+                }
+
+                console.log('Canvas setup successful');
+                this.setupCanvas();
+
+                // Game state
+                this.currentRoom = 1;
+                this.maxRooms = 2;
+
+                // Player (PremierBot)
+                this.player = {
+                    x: 100,
+                    y: 100,
+                    radius: 15,
+                    health: 100,
+                    maxHealth: 100,
+                    ammo: 50,
+                    moveSpeed: 3,
+                    color: '#33ff66',
+                    glowColor: '#33ff66'
+                };
+
+                // Mouse tracking
+                this.mouse = { x: 0, y: 0 };
+
+                // Game objects
+                this.microbes = [];
+                this.projectiles = [];
+                this.particles = [];
+                this.rooms = [];
+
+                // Game stats
+                this.killCount = 0;
+                this.gameRunning = true;
+
+                // Room setup
+                console.log('Setting up rooms...');
+                this.setupRooms();
+
+                console.log('Spawning microbes...');
+                this.spawnMicrobes();
+
+                // Event listeners
+                console.log('Setting up event listeners...');
+                this.setupEventListeners();
+
+                // Start game loop
+                console.log('Starting game loop...');
+                this.gameLoop();
+
+                console.log('PremierBot game initialization complete!');
+            }
+
+            setupCanvas() {
+                try {
+                    console.log('Setting up canvas dimensions...');
+                    this.canvas.width = Math.max(800, window.innerWidth - 4);
+                    this.canvas.height = Math.max(600, window.innerHeight - 4);
+                    this.canvas.style.position = 'absolute';
+                    this.canvas.style.top = '2px';
+                    this.canvas.style.left = '2px';
+                    console.log('Canvas size:', this.canvas.width, 'x', this.canvas.height);
+                } catch (error) {
+                    console.error('Canvas setup error:', error);
+                    throw error;
+                }
+            }
+
+            setupRooms() {
+                this.rooms = [
+                    {
+                        id: 1,
+                        name: "Laboratory",
+                        bounds: { x: 50, y: 50, width: this.canvas.width - 100, height: this.canvas.height - 100 },
+                        exit: { x: this.canvas.width - 80, y: this.canvas.height / 2, width: 30, height: 60 },
+                        spawnPoints: [
+                            { x: 200, y: 200 },
+                            { x: 400, y: 150 },
+                            { x: 300, y: 300 },
+                            { x: 500, y: 250 }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        name: "Containment",
+                        bounds: { x: 50, y: 50, width: this.canvas.width - 100, height: this.canvas.height - 100 },
+                        exit: { x: 50, y: this.canvas.height / 2, width: 30, height: 60 },
+                        spawnPoints: [
+                            { x: 150, y: 150 },
+                            { x: 350, y: 200 },
+                            { x: 250, y: 350 },
+                            { x: 450, y: 300 },
+                            { x: 200, y: 250 },
+                            { x: 400, y: 180 }
+                        ]
+                    }
+                ];
+
+                // Position player at room entrance
+                if (this.currentRoom === 1) {
+                    this.player.x = 80;
+                    this.player.y = this.canvas.height / 2;
+                } else {
+                    this.player.x = this.canvas.width - 120;
+                    this.player.y = this.canvas.height / 2;
+                }
+            }
+
+            spawnMicrobes() {
+                this.microbes = [];
+                const room = this.rooms[this.currentRoom - 1];
+                const microbeCount = this.currentRoom * 3 + 2;
+
+                for (let i = 0; i < microbeCount; i++) {
+                    setTimeout(() => {
+                        if (this.gameRunning) {
+                            const spawnPoint = room.spawnPoints[Math.floor(Math.random() * room.spawnPoints.length)];
+                            this.createMicrobe(spawnPoint.x, spawnPoint.y);
+                        }
+                    }, i * 2000);
+                }
+            }
+
+            createMicrobe(x, y) {
+                const microbeTypes = [
+                    { color: '#ff3366', size: 8, health: 2, speed: 1, damage: 15, name: 'E. Coli' },
+                    { color: '#ff6633', size: 12, health: 3, speed: 0.8, damage: 20, name: 'Staph' },
+                    { color: '#9933ff', size: 15, health: 4, speed: 0.6, damage: 25, name: 'Spore' }
+                ];
+
+                const type = microbeTypes[Math.floor(Math.random() * microbeTypes.length)];
+
+                this.microbes.push({
+                    x: x,
+                    y: y,
+                    radius: type.size,
+                    health: type.health,
+                    maxHealth: type.health,
+                    speed: type.speed,
+                    damage: type.damage,
+                    color: type.color,
+                    name: type.name,
+                    angle: 0,
+                    attackCooldown: 0,
+                    glowIntensity: 0
+                });
+            }
+
+            setupEventListeners() {
+                // Mouse movement
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.mouse.x = e.clientX - rect.left;
+                    this.mouse.y = e.clientY - rect.top;
+                });
+
+                // Shooting
+                this.canvas.addEventListener('click', (e) => {
+                    if (this.gameRunning && this.player.ammo > 0) {
+                        this.shoot();
+                    }
+                });
+
+                // Keyboard controls for movement
+                this.keys = {};
+                document.addEventListener('keydown', (e) => { this.keys[e.key.toLowerCase()] = true; });
+                document.addEventListener('keyup', (e) => { this.keys[e.key.toLowerCase()] = false; });
+            }
+
+            shoot() {
+                if (this.player.ammo <= 0) return;
+
+                this.player.ammo--;
+
+                const angle = Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
+                const speed = 8;
+
+                this.projectiles.push({
+                    x: this.player.x,
+                    y: this.player.y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 4,
+                    color: '#33ff66',
+                    life: 100
+                });
+
+                // Create muzzle particles
+                for (let i = 0; i < 5; i++) {
+                    this.createParticle(this.player.x, this.player.y, '#33ff66');
+                }
+            }
+
+            createParticle(x, y, color) {
+                this.particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    radius: Math.random() * 3 + 1,
+                    color: color,
+                    life: 30,
+                    alpha: 1
+                });
+            }
+
+            update() {
+                if (!this.gameRunning) return;
+
+                // Player movement with both mouse and keyboard
+                this.updatePlayerMovement();
+
+                // Update projectiles
+                this.updateProjectiles();
+
+                // Update microbes
+                this.updateMicrobes();
+
+                // Update particles
+                this.updateParticles();
+
+                // Check room exit
+                this.checkRoomExit();
+
+                // Update UI
+                this.updateUI();
+            }
+
+            updatePlayerMovement() {
+                let dx = 0, dy = 0;
+
+                // Keyboard movement
+                if (this.keys['w'] || this.keys['arrowup']) dy -= 1;
+                if (this.keys['s'] || this.keys['arrowdown']) dy += 1;
+                if (this.keys['a'] || this.keys['arrowleft']) dx -= 1;
+                if (this.keys['d'] || this.keys['arrowright']) dx += 1;
+
+                // Mouse attraction (subtle)
+                const mouseDistX = this.mouse.x - this.player.x;
+                const mouseDistY = this.mouse.y - this.player.y;
+                const mouseDist = Math.sqrt(mouseDistX * mouseDistX + mouseDistY * mouseDistY);
+
+                if (mouseDist > 50) {
+                    dx += (mouseDistX / mouseDist) * 0.3;
+                    dy += (mouseDistY / mouseDist) * 0.3;
+                }
+
+                // Normalize and apply movement
+                const length = Math.sqrt(dx * dx + dy * dy);
+                if (length > 0) {
+                    dx = (dx / length) * this.player.moveSpeed;
+                    dy = (dy / length) * this.player.moveSpeed;
+                }
+
+                // Update position with bounds checking
+                const room = this.rooms[this.currentRoom - 1];
+                const newX = Math.max(room.bounds.x + this.player.radius,
+                              Math.min(room.bounds.x + room.bounds.width - this.player.radius,
+                                      this.player.x + dx));
+                const newY = Math.max(room.bounds.y + this.player.radius,
+                              Math.min(room.bounds.y + room.bounds.height - this.player.radius,
+                                      this.player.y + dy));
+
+                this.player.x = newX;
+                this.player.y = newY;
+            }
+
+            updateProjectiles() {
+                this.projectiles = this.projectiles.filter(proj => {
+                    proj.x += proj.vx;
+                    proj.y += proj.vy;
+                    proj.life--;
+
+                    // Check collision with microbes
+                    for (let i = this.microbes.length - 1; i >= 0; i--) {
+                        const microbe = this.microbes[i];
+                        const dist = Math.sqrt((proj.x - microbe.x) ** 2 + (proj.y - microbe.y) ** 2);
+
+                        if (dist < proj.radius + microbe.radius) {
+                            microbe.health--;
+
+                            // Create hit particles
+                            for (let j = 0; j < 3; j++) {
+                                this.createParticle(microbe.x, microbe.y, microbe.color);
+                            }
+
+                            if (microbe.health <= 0) {
+                                this.killCount++;
+
+                                // Death explosion
+                                for (let j = 0; j < 8; j++) {
+                                    this.createParticle(microbe.x, microbe.y, microbe.color);
+                                }
+
+                                this.microbes.splice(i, 1);
+                            }
+
+                            return false; // Remove projectile
+                        }
+                    }
+
+                    return proj.life > 0 && proj.x > 0 && proj.x < this.canvas.width &&
+                           proj.y > 0 && proj.y < this.canvas.height;
+                });
+            }
+
+            updateMicrobes() {
+                this.microbes.forEach(microbe => {
+                    // Move toward player
+                    const dx = this.player.x - microbe.x;
+                    const dy = this.player.y - microbe.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist > 0) {
+                        microbe.x += (dx / dist) * microbe.speed;
+                        microbe.y += (dy / dist) * microbe.speed;
+                    }
+
+                    // Attack player if close
+                    if (dist < microbe.radius + this.player.radius + 5) {
+                        if (microbe.attackCooldown <= 0) {
+                            this.player.health -= microbe.damage;
+                            microbe.attackCooldown = 60; // 1 second at 60fps
+
+                            // Screen shake effect (visual feedback)
+                            microbe.glowIntensity = 20;
+
+                            if (this.player.health <= 0) {
+                                this.gameOver();
+                            }
+                        }
+                    }
+
+                    microbe.attackCooldown = Math.max(0, microbe.attackCooldown - 1);
+                    microbe.glowIntensity = Math.max(0, microbe.glowIntensity - 1);
+                    microbe.angle += 0.1;
+                });
+            }
+
+            updateParticles() {
+                this.particles = this.particles.filter(particle => {
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    particle.vx *= 0.98;
+                    particle.vy *= 0.98;
+                    particle.life--;
+                    particle.alpha = particle.life / 30;
+
+                    return particle.life > 0;
+                });
+            }
+
+            checkRoomExit() {
+                const room = this.rooms[this.currentRoom - 1];
+                const exit = room.exit;
+
+                if (this.player.x > exit.x && this.player.x < exit.x + exit.width &&
+                    this.player.y > exit.y && this.player.y < exit.y + exit.height) {
+
+                    // Clear current room
+                    if (this.microbes.length === 0) {
+                        this.nextRoom();
+                    }
+                }
+            }
+
+            nextRoom() {
+                this.currentRoom++;
+                if (this.currentRoom > this.maxRooms) {
+                    this.victory();
+                    return;
+                }
+
+                // Reset for next room
+                this.setupRooms();
+                this.spawnMicrobes();
+                this.projectiles = [];
+                this.particles = [];
+
+                // Restore some ammo
+                this.player.ammo = Math.min(50, this.player.ammo + 20);
+            }
+
+            victory() {
+                this.gameRunning = false;
+                setTimeout(() => {
+                    if (confirm("🎉 MISSION ACCOMPLISHED!\n\nFacility successfully decontaminated!\nAll microbial threats eliminated.\n\nMicrobes eliminated: " + this.killCount + "\n\nDeploy another bot for a new mission?")) {
+                        restartGame();
+                    } else {
+                        returnToMenu();
+                    }
+                }, 500);
+            }
+
+            gameOver() {
+                this.gameRunning = false;
+                document.getElementById('finalScore').textContent = this.killCount;
+                document.getElementById('gameOver').style.display = 'block';
+            }
+
+            updateUI() {
+                document.getElementById('currentRoom').textContent = this.rooms[this.currentRoom - 1].name;
+                document.getElementById('healthText').textContent = this.player.health;
+                document.getElementById('ammoText').textContent = this.player.ammo;
+                document.getElementById('killCount').textContent = this.killCount;
+
+                const healthPercent = (this.player.health / this.player.maxHealth) * 100;
+                document.getElementById('healthBar').style.width = healthPercent + '%';
+            }
+
+            render() {
+                // Clear canvas with dark background
+                this.ctx.fillStyle = '#0f0f0f';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw room
+                this.drawRoom();
+
+                // Draw particles
+                this.drawParticles();
+
+                // Draw microbes
+                this.drawMicrobes();
+
+                // Draw projectiles
+                this.drawProjectiles();
+
+                // Draw player
+                this.drawPlayer();
+
+                // Draw room exit
+                this.drawExit();
+            }
+
+            drawRoom() {
+                const room = this.rooms[this.currentRoom - 1];
+
+                // Room outline
+                this.ctx.strokeStyle = '#334455';
+                this.ctx.lineWidth = 4;
+                this.ctx.strokeRect(room.bounds.x, room.bounds.y, room.bounds.width, room.bounds.height);
+
+                // Room floor pattern
+                this.ctx.strokeStyle = '#222233';
+                this.ctx.lineWidth = 1;
+                for (let x = room.bounds.x; x < room.bounds.x + room.bounds.width; x += 40) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, room.bounds.y);
+                    this.ctx.lineTo(x, room.bounds.y + room.bounds.height);
+                    this.ctx.stroke();
+                }
+                for (let y = room.bounds.y; y < room.bounds.y + room.bounds.height; y += 40) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(room.bounds.x, y);
+                    this.ctx.lineTo(room.bounds.x + room.bounds.width, y);
+                    this.ctx.stroke();
+                }
+            }
+
+            drawPlayer() {
+                // Player glow
+                this.ctx.shadowColor = this.player.glowColor;
+                this.ctx.shadowBlur = 15;
+
+                this.ctx.fillStyle = this.player.color;
+                this.ctx.beginPath();
+                this.ctx.arc(this.player.x, this.player.y, this.player.radius, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Direction indicator
+                const angle = Math.atan2(this.mouse.y - this.player.y, this.mouse.x - this.player.x);
+                this.ctx.strokeStyle = '#ccddaa';
+                this.ctx.lineWidth = 3;
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.player.x, this.player.y);
+                this.ctx.lineTo(
+                    this.player.x + Math.cos(angle) * (this.player.radius + 10),
+                    this.player.y + Math.sin(angle) * (this.player.radius + 10)
+                );
+                this.ctx.stroke();
+
+                this.ctx.shadowBlur = 0;
+            }
+
+            drawMicrobes() {
+                this.microbes.forEach(microbe => {
+                    // Microbe glow
+                    this.ctx.shadowColor = microbe.color;
+                    this.ctx.shadowBlur = 10 + microbe.glowIntensity;
+
+                    this.ctx.fillStyle = microbe.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(microbe.x, microbe.y, microbe.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+
+                    // Microbe tentacles/spikes
+                    this.ctx.strokeStyle = microbe.color;
+                    this.ctx.lineWidth = 2;
+                    for (let i = 0; i < 6; i++) {
+                        const spikeAngle = microbe.angle + (i * Math.PI * 2 / 6);
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(microbe.x, microbe.y);
+                        this.ctx.lineTo(
+                            microbe.x + Math.cos(spikeAngle) * (microbe.radius + 5),
+                            microbe.y + Math.sin(spikeAngle) * (microbe.radius + 5)
+                        );
+                        this.ctx.stroke();
+                    }
+
+                    this.ctx.shadowBlur = 0;
+                });
+            }
+
+            drawProjectiles() {
+                this.projectiles.forEach(proj => {
+                    this.ctx.shadowColor = proj.color;
+                    this.ctx.shadowBlur = 8;
+                    this.ctx.fillStyle = proj.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(proj.x, proj.y, proj.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    this.ctx.shadowBlur = 0;
+                });
+            }
+
+            drawParticles() {
+                this.particles.forEach(particle => {
+                    this.ctx.globalAlpha = particle.alpha;
+                    this.ctx.fillStyle = particle.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
+                this.ctx.globalAlpha = 1;
+            }
+
+            drawExit() {
+                const room = this.rooms[this.currentRoom - 1];
+                const exit = room.exit;
+
+                if (this.microbes.length === 0) {
+                    // Exit is open - green glow
+                    this.ctx.shadowColor = '#33ff66';
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.fillStyle = '#33ff66';
+                } else {
+                    // Exit is locked - red
+                    this.ctx.fillStyle = '#ff3366';
+                }
+
+                this.ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
+                this.ctx.shadowBlur = 0;
+
+                // Exit text
+                this.ctx.fillStyle = '#ccddaa';
+                this.ctx.font = '12px Courier New';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText(
+                    this.microbes.length === 0 ? 'EXIT' : 'LOCKED',
+                    exit.x + exit.width / 2,
+                    exit.y + exit.height / 2 + 4
+                );
+            }
+
+            gameLoop() {
+                this.update();
+                this.render();
+
+                if (this.gameRunning) {
+                    requestAnimationFrame(() => this.gameLoop());
+                }
+            }
+        }
+
+        // Game instance
+        let game;
+
+        // Start game function
+        function startGame() {
+            console.log('Starting PremierBot game...');
+
+            try {
+                // Hide start screen
+                document.getElementById('startScreen').style.display = 'none';
+
+                // Show game elements
+                document.getElementById('gameCanvas').style.display = 'block';
+                document.getElementById('ui').style.display = 'block';
+
+                // Small delay to ensure DOM is ready
+                setTimeout(() => {
+                    try {
+                        // Create new game instance
+                        console.log('Creating game instance...');
+                        game = new PremierBotGame();
+                        console.log('Game created successfully!');
+                    } catch (error) {
+                        console.error('Error creating game:', error);
+                        alert('Game initialization failed: ' + error.message);
+
+                        // Return to start screen on error
+                        document.getElementById('startScreen').style.display = 'flex';
+                        document.getElementById('gameCanvas').style.display = 'none';
+                        document.getElementById('ui').style.display = 'none';
+                    }
+                }, 100);
+
+            } catch (error) {
+                console.error('Error starting game:', error);
+                alert('Error starting game: ' + error.message);
+            }
+        }
+
+        // Show instructions
+        function showInstructions() {
+            alert(`PREMIERBOT MISSION PROTOCOL
+
+🎯 OBJECTIVE
+Clear all microbial contamination from facility rooms
+
+🤖 CONTROLS
+• Mouse Movement: Navigate PremierBot
+• Left Click: Deploy cleaning solution
+• WASD Keys: Alternative movement (optional)
+
+⚡ GAMEPLAY
+• Start with 100 health points
+• Limited cleaning solution (50 units)
+• Different microbe types have varying health/damage
+• Clear ALL microbes to unlock room exits
+• Survive through Laboratory → Containment rooms
+
+🦠 THREAT ASSESSMENT
+• E. Coli: Fast, low health
+• Staph: Medium speed, moderate damage
+• Spores: Slow, high health, heavy damage
+
+💀 MISSION FAILURE
+Bot health reaches zero = contamination breach
+
+Good luck, operator!`);
+        }
+
+        // Restart function
+        function restartGame() {
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui').style.display = 'block';
+            game = new PremierBotGame();
+        }
+
+        // Return to main menu
+        function returnToMenu() {
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'none';
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (game) {
+                game.setupCanvas();
+            }
+        });
+    </script>
+</body>
+</html>

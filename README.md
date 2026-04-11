@@ -1,67 +1,106 @@
-# Premier Hallway Workshop
+# 🚀 Premier Projects
 
-A simple 3D hallway visualization built for Claude Code workshops. Students can fork this repository, add rooms, modify the environment, and submit pull requests.
+Interactive web experiences showcasing game development and 3D environments built with Claude Code.
 
-## Workshop Goals
+## 🎮 Projects
 
-- Learn Claude Code workflow (fork, edit, commit, PR)
-- Practice HTML/CSS/JavaScript with Three.js
-- Add interactive 3D elements
-- Collaborate through GitHub
+### 🤖 PremierBot
+A thrilling 2D dungeon crawler where you pilot a cleaning bot through contaminated facilities, eliminating dangerous microbes with your spray weapon.
 
-## Getting Started
+**Features:**
+- Top-down combat with mouse controls
+- Multiple microbial enemies (E. Coli, Staph, Spores)
+- Resource management (health & cleaning solution)
+- Progressive difficulty across multiple rooms
+- Dark sci-fi aesthetic with particle effects
 
-1. **Fork this repository**
-2. **Clone your fork locally**
-3. **Open `index.html` in your browser**
-4. **Edit the code** to add your own room or modify the hallway
-5. **Commit your changes**
-6. **Submit a pull request**
+### 🌿 Interactive Garden
+A peaceful 3D greenhouse environment where you can explore nature elements, watch animated butterflies, and plant your own flowers.
 
-## Project Structure
+**Features:**
+- 3D exploration with camera controls
+- Interactive planting system (click to grow)
+- Animated wildlife and particle effects
+- Water fountain with dynamic effects
+- Glass greenhouse with realistic lighting
+
+## 🚀 Getting Started
+
+### Option 1: Direct Download
+1. Download or clone this repository
+2. Run a local web server (required for proper loading)
+3. Open `index.html` in your browser
+
+### Option 2: Local Web Server
+
+**Python (recommended):**
+```bash
+python -m http.server 8000
+# Then open http://localhost:8000
+```
+
+**Node.js:**
+```bash
+npm install -g live-server
+live-server
+```
+
+**VS Code:**
+- Install "Live Server" extension
+- Right-click `index.html` → "Open with Live Server"
+
+## 📁 Project Structure
 
 ```
-├── index.html          # Main landing page with scene links
+├── index.html           # Main showcase page
+├── premierbot.html      # PremierBot game
 ├── scenes/
-│   ├── hallway.html     # Basic hallway scene
-│   ├── room1.html       # Sample room (modify or replace)
-│   └── room2.html       # Another sample room
-├── js/
-│   ├── scene-utils.js   # Shared Three.js utilities
-│   └── hallway.js       # Hallway-specific logic
-└── css/
-    └── style.css        # Shared styles
+│   └── room2.html       # Interactive garden
+├── garden_test.html     # Three.js compatibility test
+└── garden_debug.html    # Debug tools for development
 ```
 
-## Workshop Challenges
+## 🎯 Controls
 
-### Beginner
-- Change wall colors
-- Add a new room
-- Modify lighting
+### PremierBot Game
+- **Mouse**: Movement and aiming
+- **Click**: Spray cleaning solution
+- **Goal**: Clear all microbes to unlock exits
 
-### Intermediate  
-- Add interactive objects
-- Implement room transitions
-- Create particle effects
+### Interactive Garden
+- **Mouse**: Camera controls (orbit/look around)
+- **Click Ground**: Plant new flowers and bushes
+- **Scroll**: Zoom in/out (if OrbitControls available)
 
-### Advanced
-- Add physics simulation
-- Implement multiplayer elements
-- Create complex room layouts
+## 🛠️ Built With
 
-## Contributing
+- **Three.js** - 3D graphics library
+- **Canvas 2D** - Game rendering
+- **Vanilla JavaScript** - No frameworks needed
+- **HTML5/CSS3** - Modern web standards
 
-When submitting your pull request:
-1. Give it a descriptive title (e.g., "Add library room with floating books")
-2. Include screenshots of your changes
-3. Describe what you added/modified in the PR description
+## 🌟 Features
 
-## Technical Notes
+- **No build process** - Runs directly in browser
+- **Responsive design** - Works on desktop and mobile
+- **Cross-browser compatible** - Modern browser support
+- **Self-contained** - All dependencies via CDN
 
-- Uses Three.js r150+ for 3D graphics
-- Responsive design works on mobile and desktop
-- No build process required - runs directly in browser
-- All dependencies loaded via CDN
+## 🚀 Development
 
-Happy coding! 🏛️
+Built using **Claude Code** for AI-assisted development workflow:
+- Rapid prototyping and iteration
+- Integrated debugging and testing
+- Collaborative problem-solving
+
+## 🎨 Screenshots
+
+*Visit the live demo to experience the interactive projects!*
+
+## 📝 License
+
+Open source - feel free to fork, modify, and share!
+
+---
+
+*Created with Claude Code - Explore AI-assisted development at [claude.ai/code](https://claude.ai/code)*

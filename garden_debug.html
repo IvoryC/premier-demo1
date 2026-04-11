@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Garden Debug</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        #debug {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 300px;
+        }
+
+        #debug h3 {
+            margin: 0 0 10px 0;
+            color: #33ff66;
+        }
+
+        .step {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        .step.success {
+            background: #004400;
+            color: #00ff00;
+        }
+
+        .step.error {
+            background: #440000;
+            color: #ff0000;
+        }
+
+        .step.pending {
+            background: #333;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div id="debug">
+        <h3>🐛 Garden Debug</h3>
+        <div id="step1" class="step pending">1. Three.js loading...</div>
+        <div id="step2" class="step pending">2. OrbitControls loading...</div>
+        <div id="step3" class="step pending">3. Scene creation...</div>
+        <div id="step4" class="step pending">4. Camera setup...</div>
+        <div id="step5" class="step pending">5. Renderer creation...</div>
+        <div id="step6" class="step pending">6. Controls setup...</div>
+        <div id="step7" class="step pending">7. Basic objects...</div>
+        <div id="step8" class="step pending">8. Animation start...</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+
+    <script>
+        function updateStep(stepId, success, message) {
+            const step = document.getElementById(stepId);
+            step.className = `step ${success ? 'success' : 'error'}`;
+            step.textContent = step.textContent.split('.')[0] + '. ' + message;
+            console.log(step.textContent);
+        }
+
+        // Step 1: Check Three.js
+        if (typeof THREE === 'undefined') {
+            updateStep('step1', false, 'Three.js failed to load!');
+        } else {
+            updateStep('step1', true, `Three.js loaded (r${THREE.REVISION})`);
+
+            // Step 2: Load OrbitControls separately
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/three@0.150.1/examples/js/controls/OrbitControls.js';
+            script.onload = function() {
+                if (typeof THREE.OrbitControls === 'undefined') {
+                    updateStep('step2', false, 'OrbitControls not found!');
+                } else {
+                    updateStep('step2', true, 'OrbitControls loaded');
+                    startGarden();
+                }
+            };
+            script.onerror = function() {
+                updateStep('step2', false, 'OrbitControls failed to load!');
+            };
+            document.head.appendChild(script);
+        }
+
+        function startGarden() {
+            try {
+                // Step 3: Scene creation
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x87CEEB);
+                updateStep('step3', true, 'Scene created');
+
+                // Step 4: Camera setup
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.set(5, 5, 5);
+                camera.lookAt(0, 0, 0);
+                updateStep('step4', true, 'Camera positioned');
+
+                // Step 5: Renderer creation
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                document.body.appendChild(renderer.domElement);
+                updateStep('step5', true, 'Renderer added to DOM');
+
+                // Step 6: Controls setup
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+                updateStep('step6', true, 'Controls initialized');
+
+                // Step 7: Add basic objects
+                // Simple ground
+                const groundGeometry = new THREE.PlaneGeometry(10, 10);
+                const groundMaterial = new THREE.MeshBasicMaterial({ color: 0x228B22 });
+                const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                ground.rotation.x = -Math.PI / 2;
+                scene.add(ground);
+
+                // Simple cube in the center
+                const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+                const cubeMaterial = new THREE.MeshBasicMaterial({ color: 0xff6b47 });
+                const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+                cube.position.y = 0.5;
+                scene.add(cube);
+
+                // Basic lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                scene.add(ambientLight);
+
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(5, 5, 5);
+                scene.add(directionalLight);
+
+                updateStep('step7', true, 'Ground + cube + lighting added');
+
+                // Step 8: Animation
+                function animate() {
+                    requestAnimationFrame(animate);
+
+                    // Rotate the cube
+                    cube.rotation.x += 0.01;
+                    cube.rotation.y += 0.01;
+
+                    controls.update();
+                    renderer.render(scene, camera);
+                }
+
+                animate();
+                updateStep('step8', true, 'Animation started - you should see a spinning cube on green ground!');
+
+                // Window resize handler
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+            } catch (error) {
+                console.error('Error in garden creation:', error);
+                updateStep('step3', false, 'Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
