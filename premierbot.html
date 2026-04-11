@@ -206,7 +206,7 @@
             </div>
 
             <div style="margin: 20px 0; color: #aabbcc; font-size: 14px;">
-                <strong>Controls:</strong> Mouse to move & aim • Click to spray • Clear all microbes to unlock exits
+                <strong>Controls:</strong> Mouse to move & aim • Click or Space to spray • Clear all microbes to unlock exits
             </div>
 
             <button class="start-button" onclick="startGame()">Deploy PremierBot</button>
@@ -226,7 +226,7 @@
             <div class="stat">Microbes Eliminated: <span id="killCount">0</span></div>
             <div class="stat" style="font-size: 12px; margin-top: 10px; color: #aabbcc;">
                 Mouse: Move & Aim<br>
-                Click: Spray Solution<br>
+                Click/Space: Spray Solution<br>
                 Find the exit to next room!
             </div>
         </div>
@@ -418,7 +418,15 @@
 
                 // Keyboard controls for movement
                 this.keys = {};
-                document.addEventListener('keydown', (e) => { this.keys[e.key.toLowerCase()] = true; });
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.key.toLowerCase()] = true;
+
+                    // Space bar shooting
+                    if (e.code === 'Space' && this.gameRunning && this.player.ammo > 0) {
+                        e.preventDefault(); // Prevent page scrolling
+                        this.shoot();
+                    }
+                });
                 document.addEventListener('keyup', (e) => { this.keys[e.key.toLowerCase()] = false; });
             }
 
@@ -875,7 +883,7 @@ Clear all microbial contamination from facility rooms
 
 🤖 CONTROLS
 • Mouse Movement: Navigate PremierBot
-• Left Click: Deploy cleaning solution
+• Left Click / Space Bar: Deploy cleaning solution
 • WASD Keys: Alternative movement (optional)
 
 ⚡ GAMEPLAY
